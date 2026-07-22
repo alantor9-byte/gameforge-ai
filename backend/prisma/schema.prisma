@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profiles GameProfile[]
+  conversations Conversation[]
+}
+
+
+model Game {
+  id        String   @id @default(cuid())
+  name      String   @unique
+
+  createdAt DateTime @default(now())
+
+  profiles GameProfile[]
+}
+
+
+model GameProfile {
+  id String @id @default(cuid())
+
+  nickname String
+  rank String?
+
+  server String?
+  level Int?
+  mainCharacter String?
+
+  userId String
+  gameId String
+
+  user User @relation(fields: [userId], references: [id])
+  game Game @relation(fields: [gameId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+
+model Conversation {
+  id String @id @default(cuid())
+
+  title String
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  messages Message[]
+
+  createdAt DateTime @default(now())
+}
+
+
+model Message {
+  id String @id @default(cuid())
+
+  content String
+  role String
+
+  conversationId String
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  createdAt DateTime @default(now())
+}
